@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La HOT du Père Noël — relais à 3</title>
+<meta name="claude:search" content="Carnet de route animé pour une équipe de relais à 3 sur une course de nuit de 133 km aux Herbiers. Tracé schématique animé, profil d'altitude en mouvement, simulateur de passages de relais face aux barrières horaires, checklist du matériel obligatoire et du sac du ravitailleur. Ambiance nuit d'hiver enneigée, rouge et blanc.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: veillée d'équipe, festive mais précise — un road-book de ravitailleur
+   IDEA: le dossard + le road-book de trail de nuit, éclairé à la frontale
+   PICTURE: tracé qui se dessine sous la neige, frontale qui court dessus, relais en 3 couleurs
+   COLOUR and TYPE: nuit #0d1512, rouge Père Noël #e5242c, neige #f4f1ea, violet dossard #8b5cf6 ; Barlow Condensed 800 + Barlow
+   LAYOUT: hero plein écran avec carte animée, puis profil, simulateur, checklists, météo */
+:root{color-scheme:dark;--bg:#0d1512;--bg2:#13201b;--ink:#f4f1ea;--mut:#a9b5ae;--red:#e5242c;--vio:#8b5cf6;--r1:#ff5a5f;--r2:#ffd166;--r3:#5ee6b0;--line:#ffffff1f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",sans-serif;font-weight:800;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(40px,7vw,84px)}h2{font-size:clamp(30px,4vw,46px)}h3{font-size:22px}
+a{color:var(--r2)}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+main{position:relative;z-index:1}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:auto}
+nav{position:sticky;top:0;z-index:5;background:#0d1512e6;backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px)}
+nav a{flex:none;color:var(--ink);text-decoration:none;padding:10px 14px;border-radius:99px;font-weight:500}
+nav a:hover,nav a:focus-visible{background:#ffffff1a;outline:none}nav a.on{background:var(--red)}
+.view{animation:up .45s both}.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:0}
+.mapbox text{paint-order:stroke;stroke:#0a110e;stroke-width:5px;stroke-linejoin:round}
+.scroll{overflow-x:auto;max-width:100%}@media(max-width:600px){#pt th:nth-child(6),#pt td:nth-child(6){display:none}#pt{font-size:13px}#pt td,#pt th{padding:8px 4px}}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:center;min-height:88vh}
+.kick{color:var(--r2);font-weight:700}
+.hero p.lead{font-size:19px;color:var(--mut);max-width:34em}
+.cd{display:flex;gap:10px;margin:22px 0;flex-wrap:wrap}
+.cd div{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:10px 14px;text-align:center;min-width:76px}
+.cd b{display:block;font:800 clamp(30px,4vw,42px)/1 "Barlow Condensed";color:var(--ink)}
+.cd span{font-size:13px;color:var(--mut)}
+.mapbox{position:relative;aspect-ratio:1/1;border-radius:28px;background:radial-gradient(circle at 30% 20%,#1f3a2f,#0a110e 70%);border:1px solid var(--line);overflow:hidden;box-shadow:0 30px 80px #000a}
+.mapbox svg{position:absolute;inset:0;width:100%;height:100%}
+.leg{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;font-size:14px;color:var(--mut)}
+.leg i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}
+.note{font-size:13px;color:var(--mut)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:18px;opacity:0;transform:translateY(20px);transition:.7s}
+.stat.in{opacity:1;transform:none}
+.stat b{display:block;font:800 clamp(30px,4vw,44px)/1 "Barlow Condensed"}
+.stat span{color:var(--mut);font-size:14px}
+.runners{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:22px}
+.run{border-radius:22px;padding:22px;background:var(--bg2);border-top:6px solid var(--c);position:relative;overflow:hidden}
+.run .n{font:800 56px/1 "Barlow Condensed";color:var(--c);opacity:.35;float:right;margin:-6px 0 0 10px}
+.run h3{color:var(--c)}
+.fig{position:relative;min-height:300px;background:var(--bg2);border-radius:22px;border:1px solid var(--line)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.btn{text-decoration:none;display:inline-flex;align-items:center;font:700 16px Barlow;background:var(--red);color:#fff;border:0;border-radius:99px;padding:12px 22px;min-height:44px;cursor:pointer}
+.btn:focus-visible{outline:3px solid var(--r2);outline-offset:2px}
+.btn.ghost{background:transparent;border:1px solid var(--line)}
+.sim{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;margin-top:20px}
+.sl{background:var(--bg2);border-radius:18px;padding:16px;margin-bottom:12px;border-left:5px solid var(--c)}
+.sl label{display:flex;justify-content:space-between;font-weight:700}
+.sl input{width:100%;accent-color:var(--c);height:32px}
+.tl{list-style:none;padding:0;margin:0}
+.tl li{display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:14px;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--line)}
+.tl time{font:800 28px/1 "Barlow Condensed";white-space:nowrap}
+.ok{color:var(--r3);font-weight:700;white-space:nowrap;font-size:14px}.ko{color:var(--r1);font-weight:700;white-space:nowrap;font-size:14px}
+.bar{height:26px;border-radius:99px;display:flex;overflow:hidden;margin:16px 0 6px;background:#000}
+.bar div{transition:width .5s}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:22px;padding:22px}
+.ck label{display:flex;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer;min-height:44px}
+.ck input{width:22px;height:22px;accent-color:var(--red);flex:none}
+.ck label:has(input:checked) span{text-decoration:line-through;color:var(--mut)}
+.prog{height:8px;background:#000;border-radius:9px;margin:8px 0 4px;overflow:hidden}.prog div{height:100%;background:var(--r3);width:0;transition:width .4s}
+.wx{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:18px 0}
+.wx div{background:linear-gradient(180deg,#1d2f42,#13201b);border-radius:18px;padding:16px;text-align:center}
+.wx b{display:block;font:800 34px/1.1 "Barlow Condensed"}
+.warn{border-left:5px solid var(--r2);background:#ffd16614;padding:14px 18px;border-radius:12px;margin:14px 0}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:500}td.r{text-align:right;white-space:nowrap}
+.cal{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.cal select,.cal input{font:16px Barlow;background:#0d1512;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;min-height:44px;flex:1 1 120px}
+.btn.sm{padding:8px 16px}
+.rv{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.rvc{background:var(--bg2);border-radius:20px;padding:18px;border-top:5px solid var(--c);animation:up .6s both}
+.rvc header{display:block;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}.rvc time{display:block;font:800 38px/1.1 "Barlow Condensed";color:var(--c);margin-bottom:6px}.rvc header b{display:block;line-height:1.25;font-size:17px}.rvc header .note{display:block;margin-top:2px}
+.rvc dl{margin:0;display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:6px 10px;font-size:15px}.rvc dt{color:var(--mut)}.rvc dd{margin:0}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+.eq{display:flex;flex-wrap:wrap;gap:8px}.eq span{background:#0d1512;border:1px solid var(--line);border-radius:99px;padding:8px 14px;font-size:15px}.eq b{color:var(--r2);margin-left:6px;white-space:nowrap}
+.nut td:first-child{white-space:nowrap}.nk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.nk div{background:#0d1512;border-radius:12px;padding:10px;text-align:center}.nk b{display:block;font:800 22px/1.1 "Barlow Condensed";color:var(--c);white-space:nowrap}.nk span{font-size:13px;color:var(--mut)}
+.live{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:20px 0}
+.lc{background:var(--bg2);border-radius:18px;padding:16px;border-left:5px solid var(--c)}.lc span{color:var(--mut);font-size:14px}.lc b{display:block;font:800 clamp(28px,4vw,40px)/1.1 "Barlow Condensed";color:var(--c)}.lc em{font-style:normal;font-size:14px;color:var(--mut)}
+.tin{font:16px Barlow;width:5.2em;background:#0d1512;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;min-height:44px}
+#pt tr.done td{opacity:.75}#pt tr.done .tin{border-color:var(--r3)}#pt td{vertical-align:middle}
+.cal input{font:16px Barlow}
+.ov{margin:18px 0;background:#fff;border-radius:18px;overflow:hidden}.ov img,.leg img{display:block;width:100%;height:auto}.ov figcaption{background:var(--bg2);padding:8px 14px}
+.legs{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:18px;counter-reset:l}
+.leg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;background:var(--bg2);border-radius:22px;padding:18px;border-left:6px solid var(--c)}
+.leg img{border-radius:12px;background:#fff}.leg h3{margin:4px 0}.tag{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--c);color:#0d1512}
+.leg .eta{font:800 34px/1.1 "Barlow Condensed";color:var(--c)}.leg .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.leg.noimg{grid-template-columns:minmax(0,1fr)}
+@media(max-width:760px){.leg{grid-template-columns:minmax(0,1fr)}}
+footer{padding:40px max(5vw,16px);color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:860px){.hero,.sim{grid-template-columns:minmax(0,1fr)}.hero{min-height:auto}}
+@media(max-width:600px){.tl li{grid-template-columns:70px minmax(0,1fr)}.tl li>span:last-child{grid-column:2}.tl time{font-size:22px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#snow{display:none}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<main>
+<nav><a href="#accueil">La course</a><a href="#profil">Profil</a><a href="#plan">Plan de nuit</a><a href="#ravitos">Ravitos</a><a href="#trajets">Trajets</a><a href="#materiel">Matériel</a><a href="#meteo">Météo</a><a href="#infos">À savoir</a></nav>
+
+<div class="view" id="v-accueil"><section class="band" id="top"><div class="wrap hero">
+ <div>
+  <div class="kick">Les Herbiers · samedi 19 → dimanche 20 décembre 2026</div>
+  <h1>La HOT du Père Noël<br>relais à 3</h1>
+  <p class="lead">133 km de nuit à travers le bocage, trois relayeurs et un ravitailleur. Nicolas ouvre, Lilian enchaîne, Louison ramène l'équipe au Parc Expo au petit matin.</p>
+  <div class="cd" id="cd"></div>
+  <a class="btn" href="#plan">Simuler la nuit</a>
+ </div>
+ <div>
+  <div class="mapbox"><svg id="map" viewBox="0 0 500 500"></svg></div>
+  <div class="leg"><span><i style="background:var(--r1)"></i>Nicolas · 41 km</span><span><i style="background:var(--r2)"></i>Lilian · 46,9 km</span><span><i style="background:var(--r3)"></i>Louison · 46 km</span></div>
+  <p class="note">Tracé schématique animé, pas le GPX réel (Trace de Trail et le Drive ne sont pas accessibles sans connexion). Le vrai tracé : <a href="https://tracedetrail.fr/fr/trace/351427">tracedetrail.fr/trace/351427</a>.</p>
+ </div>
+</div></section>
+
+<section class="band" id="course"><div class="wrap">
+ <h2>La course en chiffres</h2>
+ <div class="stats">
+  <div class="stat"><b data-n="133.4">0</b><span>km au total (Trace de Trail)</span></div>
+  <div class="stat"><b data-n="2592">0</b><span>m D+ (Trace de Trail)</span></div>
+  <div class="stat"><b data-n="282">0</b><span>m d'altitude max · min 85 m</span></div>
+  <div class="stat"><b>19h00</b><span>départ, hôtel de ville</span></div>
+  <div class="stat"><b data-n="7">0</b><span>ravitaillements complets (road-book 2026)</span></div>
+  <div class="stat"><b>25 h</b><span>délai max · 5,4 km/h mini</span></div>
+ </div>
+ <p class="note">Le D+ varie selon les sources : 2 674 m (en-tête de la page course), 2 957 m (somme des 3 relais), 2 592 m (Trace de Trail). Le règlement mentionne aussi « 3 × 44 km, 860 D+ ». Retenir les chiffres de Trace de Trail et du briefing.</p>
+ <div class="runners">
+  <div class="run" style="--c:var(--r1)"><span class="n">1</span><h3>Nicolas</h3><b>Relais 1 · 41,1 km · 750 m D+ (ITRA)</b><p>Part à 19h00 avec les solos, en pleine nuit dès le départ. Ravito à Saint-Paul-en-Pareds (km 18,7, barrière 22h36), relais à La Flocellière (km 41,1, barrière 02h24).</p></div>
+  <div class="run" style="--c:var(--r2)"><span class="n">2</span><h3>Lilian</h3><b>Relais 2 · 46,9 km · 1 000 m D+ (ITRA)</b><p>Le plus long et le plus dur, entièrement au cœur de la nuit froide. Ravitos aux Châtelliers (km 51,8) et à Saint-Mars-la-Réorthe (km 69, barrière 07h46), relais aux Epesses (km 88, barrière 11h17).</p></div>
+  <div class="run" style="--c:var(--r3)"><span class="n">3</span><h3>Louison</h3><b>Relais 3 · 46 km · 1 000 m D+ (ITRA)</b><p>Part avant l'aube, finit probablement au jour. Passe au Puy du Fou, ravitos au Golf des Alouettes (km 108,5) et à La Samilière (km 123,5), arrivée au Parc Expo (km 134).</p></div>
+ </div>
+</div></section>
+
+</div><div class="view" id="v-profil" hidden><section class="band" id="profil"><div class="wrap">
+ <h2>Le profil, en mouvement</h2>
+ <p class="note">Profil schématique calé sur les vraies bornes (altitude 85–282 m, kilomètres des relais et barrières). Les bosses ne sont pas le relief exact. Le road-book annonce 2 670 m D+ (ITRA) pour 134 km.</p>
+ <div class="fig" style="min-height:320px"><svg id="prof"></svg></div>
+ <p style="margin-top:14px"><button class="btn" id="play">▶ Lancer la course</button> <span id="pinfo" class="note"></span></p>
+</div></section>
+
+</div><div class="view" id="v-plan" hidden><section class="band" id="plan"><div class="wrap">
+ <h2>Suivi de nuit en direct</h2>
+ <p>Note l'heure réelle à chaque passage (ou bouton « Maintenant »). Les passages suivants sont recalculés à partir du rythme réel du coureur en piste, appliqué au profil des tronçons : chaque tronçon garde le même poids relatif que dans les temps de la tête de course du road-book, donc les bosses sont prises en compte. Avant le premier pointage d'un relayeur, la projection utilise son temps prévu.</p>
+ <div class="live" id="live"></div>
+ <div class="sim">
+  <div><h3>Temps prévus des relais</h3><div id="objs"></div><p class="note">Les pointages restent enregistrés dans ce navigateur (téléphone de Guillaume), même si tu fermes la page.</p><button class="btn ghost" id="reset">Effacer les pointages</button></div>
+  <div class="scroll"><table id="pt"><thead><tr><th class="r">Km</th><th>Point</th><th class="r">Heure</th><th>Marge</th><th>Pointage</th><th></th></tr></thead><tbody></tbody></table></div>
+ </div>
+</div></section>
+
+</div><div class="view" id="v-ravitos" hidden><section class="band" id="ravitos"><div class="wrap">
+ <h2>Les ravitos, un par un</h2>
+ <p>Horaires recalculés en direct depuis le simulateur. Les soupes et menus viennent du road-book ; les conseils de nutrition sont des repères classiques d'ultra, à adapter à ce que chacun a déjà testé à l'entraînement.</p>
+ <div class="cols" style="margin:18px 0">
+  <div class="card"><h3>Règles d'or de la nuit</h3><p>Manger un peu toutes les 30 à 45 min plutôt que beaucoup au ravito. Boire régulièrement même sans soif : le froid coupe la sensation de soif. Du salé et du chaud la nuit (soupe, purée, jambon), du sucré rapide avant les bosses et en fin de relais. Rien de nouveau le jour J. Ravito efficace : 5 à 10 min maxi, sinon le froid s'installe.</p></div>
+  <div class="card"><h3>Ce que propose l'orga partout</h3><p><b>Salé :</b> emmental, pain aux céréales, rillettes de poulet, jambon blanc, saucisson, TUC, Vache qui rit, purée Mousseline.<br><b>Sucré :</b> orange, banane, pomme, abricots secs, chocolat noir, quatre-quarts, pâtes de fruits, pain d'épices, sucres.<br><b>Boissons :</b> eau plate et gazeuse, Coca, jus d'orange, sirops, bière, café, thé. Tout servi dans le gobelet perso.</p></div>
+ </div>
+<h3 style="margin-top:28px">Repères par heure d'effort</h3>
+ <div class="scroll"><table class="nut"><thead><tr><th>Apport</th><th>Repère / heure</th><th>Détail</th></tr></thead><tbody>
+  <tr><td><b>Glucides</b></td><td class="r">40 à 60 g</td><td>30–50 g/h selon l'ISSN pour l'ultra ; jusqu'à 90 g/h pour un estomac entraîné, en mélangeant glucose + fructose. Une prise toutes les 20–30 min.</td></tr>
+  <tr><td><b>Eau</b></td><td class="r">450 à 750 ml</td><td>Bas de fourchette par 7 °C. Boire à la soif mais régulièrement ; trop boire expose à l'hyponatrémie.</td></tr>
+  <tr><td><b>Sodium</b></td><td class="r">300 à 500 mg</td><td>≈ 500–700 mg par litre bu (ISSN). Plus pour un gros sueur (traces de sel sur la tenue). Soupes, TUC, jambon, saucisson en apportent beaucoup.</td></tr>
+  <tr><td><b>Énergie</b></td><td class="r">150 à 400 kcal</td><td>On limite le déficit, on ne le compense pas.</td></tr>
+  <tr><td><b>Caféine</b></td><td class="r">≈ 3 mg/kg</td><td>Seconde moitié de nuit (3h–5h), seulement si habitué. 1 expresso ≈ 60–100 mg.</td></tr>
+ </tbody></table></div>
+ <p class="note">Sources : prise de position ISSN sur l'ultra-endurance (Tiller et al., 2019) et travaux de Jeukendrup sur les glucides. Repères à individualiser, pas un avis diététique.</p>
+ <h3 style="margin-top:24px">Le plan de chacun, calculé sur son temps de relais</h3>
+ <div class="rv" id="nutp" style="margin-bottom:24px"></div>
+ <div class="card" style="margin-bottom:24px"><h3>Équivalences rapides (≈ glucides)</h3><div class="eq">
+  <span>Banane <b>25 g</b></span><span>Pâte de fruits <b>15–20 g</b></span><span>Coca 25 cl <b>27 g</b></span><span>Gel classique <b>20–25 g</b></span><span>Pain d'épices, 1 tranche <b>15–20 g</b></span><span>Quatre-quarts, 1 part <b>≈ 15 g</b></span><span>Abricots secs ×3 <b>≈ 15 g</b></span><span>3 sucres <b>≈ 15 g</b></span>
+ </div><p class="note">Valeurs approximatives des tables nutritionnelles courantes, à vérifier sur les emballages.</p></div>
+ <h3>Ravito par ravito</h3>
+ <div id="rv" class="rv"></div>
+</div></section>
+
+</div><div class="view" id="v-trajets" hidden><section class="band" id="trajets"><div class="wrap">
+ <h2>Les trajets de Guillaume et des supporters</h2>
+ <p>Ordre des déplacements en voiture, avec l'heure de passage estimée (elle suit les pointages du suivi de nuit) et un lien d'itinéraire Google Maps pour chaque étape. Les plans viennent du road-book 2026.</p>
+ <div class="warn">Routes très chargées autour des ravitos : respecter les consignes de stationnement et, faute de place, se garer plus loin plutôt que bloquer la route. Pas de navette pour les relayeurs : c'est la voiture de Guillaume qui ramène chaque coureur.</div>
+ <figure class="ov"><img src="maps/map.jpg" alt="Carte du parcours de la HOT avec les 7 ravitaillements et l'arrivée" loading="lazy"><figcaption class="note">Vue d'ensemble du road-book : ravitos 1 à 7 et arrivée (10). Les points 8 et 9 ne concernent que le 25 km et le 12 km.</figcaption></figure>
+ <p><a class="btn" id="fullit" href="#">Ouvrir tout le trajet dans Google Maps</a></p>
+ <ol class="legs" id="legs"></ol>
+</div></section>
+</div><div class="view" id="v-materiel" hidden><section class="band" id="materiel"><div class="wrap">
+ <h2>Avant de partir</h2>
+ <p>Les sacs de Nicolas, Lilian et Louison ci-dessous sont ceux que Guillaume transporte dans la voiture : uniquement leurs affaires de rechange. Ce que chacun porte sur lui en course est dans la liste du matériel obligatoire ; serviettes, sacs à linge, crème et pansements sont dans le sac de Guillaume.</p>
+ <div class="cols">
+  <div class="card ck" id="ck1"><h3>Matériel obligatoire, par relayeur</h3><div class="prog"><div></div></div><p class="note">Pas de contrôle au retrait, mais contrôles possibles en course et au sas.</p></div>
+  <div class="card ck ckp" id="ck-nicolas" style="--c:var(--r1)"><h3 style="color:var(--r1)">Sac de Nicolas</h3><div class="prog"><div></div></div></div>
+  <div class="card ck ckp" id="ck-lilian" style="--c:var(--r2)"><h3 style="color:var(--r2)">Sac de Lilian</h3><div class="prog"><div></div></div></div>
+  <div class="card ck ckp" id="ck-louison" style="--c:var(--r3)"><h3 style="color:var(--r3)">Sac de Louison</h3><div class="prog"><div></div></div></div>
+  <div class="card ck" id="ck2"><h3>Sac de Guillaume</h3><div class="prog"><div></div></div><p class="note">Pas de navettes pour les relayeurs : c'est toi le taxi.</p></div>
+ </div>
+</div></section>
+
+</div><div class="view" id="v-meteo" hidden><section class="band" id="meteo"><div class="wrap">
+ <h2>Météo : nuit douce mais humide, averses possibles</h2>
+ <p>Prévisions relevées le 11 décembre, à J-8 : fiabilité limitée, à revérifier à partir du mercredi 16. Toutes les sources vont dans le même sens : températures au-dessus des normales de saison, ciel nuageux, risque d'averses ou de crachin, vent faible à modéré.</p>
+ <div class="wx">
+  <div><span>Nuit sam. → dim.</span><b>6 à 8 °C</b></div>
+  <div><span>Après-midi sam.</span><b>9 à 12 °C</b></div>
+  <div><span>Ciel</span><b>Nuageux</b><span>averses / crachin possibles</span></div>
+  <div><span>Vent sam. 16h</span><b>16 km/h</b><span>rafales 30 · ressenti 7 °C</span></div>
+  <div><span>Soleil</span><b>≈ 17h10 → 8h39</b><span>lever 8h39 selon Ouest-France</span></div>
+ </div>
+ <div class="scroll"><table><thead><tr><th>Source</th><th>Samedi 19</th><th>Dimanche 20</th></tr></thead><tbody>
+  <tr><td><a href="https://www.ouest-france.fr/meteo/pays-de-la-loire/les-herbiers-85500/">Ouest-France</a></td><td>7 / 11 °C</td><td>7 / 11 °C</td></tr>
+  <tr><td><a href="https://meteo.franceinfo.fr/previsions-meteo-france/les-herbiers/85500">Franceinfo (Météo-France)</a></td><td>8 / 12 °C, nuageux et averses</td><td>[à compléter]</td></tr>
+  <tr><td><a href="https://meteo15.com/meteo-france/vendee/meteo-les-herbiers-20-jours-8835">Meteo15</a></td><td>6 / 9 °C, nuageux, quelques averses</td><td>[à compléter]</td></tr>
+  <tr><td><a href="https://www.meteo60.fr/previsions-meteo-france-les-herbiers.html">Météo60</a></td><td>16h : 11 °C (ressenti 7), vent 16 km/h, raf. 30, très nuageux</td><td>[à compléter]</td></tr>
+  <tr><td><a href="https://meteofrance.com/previsions-meteo-france/les-herbiers/85500">Météo-France, tendance semaine</a></td><td colspan="2">Au-dessus des normales, temps plus humide en 2e partie de semaine</td></tr>
+ </tbody></table></div>
+ <div class="warn">Conséquence pratique : peu de risque de gel, mais chemins boueux et humidité qui glace à l'arrêt. Veste imperméable sur le dos, chaussettes de rechange pour tout le monde, et chaque relayeur attend son départ au chaud dans la voiture ou la salle.</div>
+</div></section>
+
+</div><div class="view" id="v-infos" hidden><section class="band" id="infos"><div class="wrap">
+ <h2>À savoir absolument</h2>
+ <table><thead><tr><th>Quand</th><th>Quoi</th><th>Où</th></tr></thead><tbody>
+  <tr><td>Sam. 14h00–18h00</td><td>Retrait dossards (pièce d'identité avec photo ; un tiers peut retirer avec la pièce du coureur). Pas de retrait au briefing.</td><td>Parc Expo, rue du 11 Novembre</td></tr>
+  <tr><td>Sam. dès 15h30–16h00</td><td>Salle ouverte coureurs et assistances</td><td>Salle d'Herbauges</td></tr>
+  <tr><td>Sam. 18h15</td><td>Briefing <b>obligatoire pour les relayeurs</b> (les 3)</td><td>Salle d'Herbauges</td></tr>
+  <tr><td>Sam. 19h00</td><td>Départ de Nicolas (Lilian et Louison peuvent faire le départ en tenue et dossard)</td><td>Hôtel de ville</td></tr>
+  <tr><td>Dim. dès 6h00</td><td>Arrivées</td><td>Parc Expo</td></tr>
+ </tbody></table>
+ <div class="cols" style="margin-top:22px">
+  <div class="card"><h3>Règles relais</h3><p>Dossard violet, numéro 7xx/8xx .1 .2 .3, porté devant et visible. Abandon d'un relayeur : le suivant peut partir mais l'équipe est DNF. Les relayeurs précédents peuvent franchir l'arrivée avec Louison. Consignes à sacs aux points de relais.</p></div>
+  <div class="card"><h3>Côté ravitailleur</h3><p>Accompagnateurs admis aux ravitos, sauf refus du chef de poste (place, sécurité). Repérer le balisage : jalons orange fluo réfléchissants tous les 20 m côté droit, chaux blanche, panneaux couleur du dossard. Relais 1→2 à La Flocellière (complexe sportif), relais 2→3 aux Epesses (salle polyvalente, rue du Stade). Les routes sont saturées : si pas de place, se garer plus loin.</p></div>
+  <div class="card"><h3>Barrières horaires</h3><p>Le tableau complet est dans le plan de nuit. Il faut <b>repartir</b> du ravito avant l'heure. Au Golf des Alouettes (km 108,5) : départ avant 14h00 = circuit complet, entre 14h00 et 15h05 = délestage (~114 km, non classé).</p></div>
+ </div>
+</div></section>
+</div>
+<div class="band wrap pager" id="pager"></div>
+</main>
+<footer>Sources : <a href="https://www.coursesduperenoel.fr/courses/la-hot-du-pere-noel-relais-a-3">page de la course</a>, <a href="https://www.coursesduperenoel.fr/reglement">règlement</a>, <a href="https://tracedetrail.fr/fr/trace/351427">Trace de Trail</a>. Road-book 2026 (PDF). Bonne nuit blanche à l'équipe.</footer>
+
+<script>
+{
+const R=[{n:'Nicolas',c:'#ff5a5f',a:0,b:41.1},{n:'Lilian',c:'#ffd166',a:41.1,b:88},{n:'Louison',c:'#5ee6b0',a:88,b:134}];
+const BAR=[[18.7,22*60+36],[41.1,26*60+24],[51.8,28*60+37],[69,31*60+46],[88,35*60+17],[108.5,39*60+5],[123.5,41*60+52]];
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* neige */
+const cv=document.getElementById('snow'),cx=cv.getContext('2d');let F=[];
+const rs=()=>{cv.width=innerWidth;cv.height=innerHeight;F=Array.from({length:Math.min(160,innerWidth/8)},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*2.4+.6,v:Math.random()*.7+.3,w:Math.random()*6}))};
+rs();addEventListener('resize',rs);
+const sn=t=>{cx.clearRect(0,0,cv.width,cv.height);cx.fillStyle='#ffffffcc';for(const f of F){f.y+=f.v;f.x+=Math.sin(t/1500+f.w)*.4;if(f.y>cv.height){f.y=-4;f.x=Math.random()*cv.width}cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()}requestAnimationFrame(sn)};
+if(!reduce)requestAnimationFrame(sn);
+
+/* compte à rebours */
+const T0=new Date(2026,11,19,19,0,0);
+const cd=document.getElementById('cd');
+const tick=()=>{let d=Math.max(0,T0-new Date());const u=[[86400000,'jours'],[3600000,'heures'],[60000,'min'],[1000,'s']];cd.innerHTML=u.map(([m,l])=>{const v=Math.floor(d/m);d-=v*m;return `<div><b>${String(v).padStart(2,'0')}</b><span>${l}</span></div>`}).join('')};
+tick();setInterval(tick,1000);
+
+/* carte schématique : boucle organique autour des Herbiers */
+const map=document.getElementById('map');
+let pts=[];for(let i=0;i<=360;i++){const t=i/360*Math.PI*2;const r=150+38*Math.sin(3*t+.6)+22*Math.cos(5*t)+12*Math.sin(9*t+1);pts.push([250+r*Math.cos(t-1.4),250+r*Math.sin(t-1.4)*.92])}
+const seg=(a,b)=>pts.slice(Math.round(a/134*360),Math.round(b/134*360)+1).map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
+const full=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
+const trees=Array.from({length:40},(_,i)=>{const x=(i*97)%480+10,y=(i*173)%480+10;return `<path d="M${x} ${y-9}l6 12h-12z" fill="#2b5a45" opacity=".55"/>`}).join('');
+map.innerHTML=`<defs><filter id="gl"><feGaussianBlur stdDeviation="4"/></filter></defs>${trees}
+<path d="${full}" stroke="#ffffff22" stroke-width="10" fill="none" stroke-linecap="round"/>
+${R.map((r,i)=>`<path class="sg" d="${seg(r.a,r.b)}" stroke="${r.c}" stroke-width="5" fill="none" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" style="transition:stroke-dashoffset 2.2s ${i*2.2}s linear"/>`).join('')}
+<circle cx="${pts[0][0]}" cy="${pts[0][1]}" r="11" fill="#e5242c" stroke="#fff" stroke-width="3"/>
+<text x="${pts[0][0]+16}" y="${pts[0][1]+5}" fill="#f4f1ea" font-family="Barlow Condensed" font-weight="800" font-size="20">Les Herbiers</text>
+${[41.1,88].map((k,i)=>{const p=pts[Math.round(k/134*360)];return `<g><circle cx="${p[0]}" cy="${p[1]}" r="9" fill="#0d1512" stroke="${R[i+1].c}" stroke-width="3"/><text x="${p[0]+(p[0]>250?14:-14)}" y="${p[1]+5}" text-anchor="${p[0]>250?'start':'end'}" fill="#f4f1ea" font-family="Barlow" font-weight="700" font-size="15">Relais ${i+1}→${i+2}</text></g>`}).join('')}
+<circle id="lamp" r="22" fill="#fff6c8" opacity=".55" filter="url(#gl)"/><circle id="dot" r="7" fill="#fff"/>`;
+requestAnimationFrame(()=>setTimeout(()=>map.querySelectorAll('.sg').forEach(p=>p.style.strokeDashoffset=0),300));
+const dot=map.querySelector('#dot'),lamp=map.querySelector('#lamp');
+const mv=t=>{const i=Math.floor((t/40)%360),p=pts[i];dot.setAttribute('cx',p[0]);dot.setAttribute('cy',p[1]);lamp.setAttribute('cx',p[0]);lamp.setAttribute('cy',p[1]);requestAnimationFrame(mv)};
+if(!reduce)requestAnimationFrame(mv);else{dot.setAttribute('cx',pts[0][0]);dot.setAttribute('cy',pts[0][1])}
+
+/* stats animées */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;el.classList.add('in');const b=el.querySelector('[data-n]');if(b&&!b.done){b.done=1;const N=+b.dataset.n,d=N%1?1:0,t0=performance.now();const st=t=>{const k=Math.min(1,(t-t0)/1400);b.textContent=(N*(1-(1-k)**3)).toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}}),{threshold:.3});
+document.querySelectorAll('.stat').forEach(s=>io.observe(s));
+
+/* profil schématique */
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const N=400,EL=[];let v=0;for(let i=0;i<=N;i++){v+=(rnd()-.5)*.35;v*=.97;EL.push(v)}
+const mn=Math.min(...EL),mx=Math.max(...EL);for(let i=0;i<=N;i++)EL[i]=85+(EL[i]-mn)/(mx-mn)*197;
+EL[0]=108;EL[N]=115;
+const prof=document.getElementById('prof');let K=0;
+const draw=()=>{const W=prof.clientWidth,H=prof.clientHeight,p=30,s=W<520;const X=k=>p+k/134*(W-2*p),Y=a=>H-p-(a-60)/240*(H-2*p);
+ const path=(a,b)=>{let d='';for(let i=Math.round(a/134*N);i<=Math.round(b/134*N);i++){d+=(d?'L':'M')+X(i/N*134).toFixed(1)+' '+Y(EL[i]).toFixed(1)}return d};
+ const i=Math.round(K/134*N);
+ prof.innerHTML=R.map(r=>`<path d="${path(r.a,r.b)}L${X(r.b)} ${H-p}L${X(r.a)} ${H-p}Z" fill="${r.c}" opacity=".18"/><path d="${path(r.a,r.b)}" stroke="${r.c}" stroke-width="2.5" fill="none"/>`).join('')+
+ BAR.map(([k])=>`<line x1="${X(k)}" x2="${X(k)}" y1="${p}" y2="${H-p}" stroke="#ffffff40" stroke-dasharray="4 4"/>`+(s?'':`<text x="${X(k)+4}" y="${p+12+(BAR.findIndex(b=>b[0]==k)%2)*16}" fill="#a9b5ae" font-size="13">km ${String(k).replace('.',',')}</text>`)).join('')+
+ `<text x="${p}" y="${H-8}" fill="#a9b5ae" font-size="13">0 km</text><text x="${W-p}" y="${H-8}" fill="#a9b5ae" font-size="13" text-anchor="end">134 km</text>`+
+ `<rect x="${X(K)}" y="${p}" width="${Math.max(0,W-p-X(K))}" height="${H-2*p}" fill="#0d1512" opacity=".55"/><circle cx="${X(K)}" cy="${Y(EL[i])}" r="16" fill="#fff6c8" opacity=".35"/><circle cx="${X(K)}" cy="${Y(EL[i])}" r="6" fill="#fff"/>`;
+ const r=R.find(r=>K<=r.b)||R[2];document.getElementById('pinfo').textContent=`km ${K.toFixed(1).replace('.',',')} · ${r.n} en course`};
+const pro=new ResizeObserver(draw);pro.observe(prof);
+let raf;document.getElementById('play').onclick=()=>{cancelAnimationFrame(raf);K=0;const t0=performance.now();const st=t=>{K=Math.min(134,(t-t0)/12000*134);draw();if(K<134)raf=requestAnimationFrame(st)};raf=requestAnimationFrame(st)};
+K=134;
+
+/* trajets */
+const G='https://www.google.com/maps/dir/?api=1&travelmode=driving';
+const ST=[
+ {k:0,n:'Départ · Hôtel de ville, Les Herbiers',q:'Mairie des Herbiers, 85500 Les Herbiers',t:'Départ',c:'#e5242c',d:'Briefing 18h15 salle d\'Herbauges, départ 19h00. Quartier de l\'hôtel de ville et jardins de Coria fermés à la circulation : garer la voiture en dehors.',w:'Tout le monde'},
+ {k:18.7,n:'Ravito 1 · Saint-Paul-en-Pareds',q:'Rue du Stade, 85500 Saint-Paul-en-Pareds',img:'r1',t:'Facultatif',c:'#ff5a5f',d:'Ravito rue du Stade. Parkings : Stade, Salle polyvalente, Mairie.',w:'Nicolas'},
+ {k:41.1,n:'Ravito 2 · La Flocellière — relais 1→2',q:'Route du Puy Lambert, La Flocellière, 85700 Sèvremont',img:'r2',t:'Relais',c:'#ff5a5f',d:'Salle n°3, route du Puy Lambert. Se garer au parking du Puy Lambert (200 places) : la route est fermée après le parking et le stationnement est interdit en bord de route.',w:'Nicolas → Lilian'},
+ {k:51.8,n:'Ravito 3 · ATMC Les Châtelliers-Châteaumur',q:'Rue de l\'Innovation, 85700 Sèvremont',img:'r3',t:'Facultatif',c:'#ffd166',d:'Rue de l\'Innovation, zone du Guittion. Parking nombreux, attention aux coureurs le long de la route.',w:'Lilian'},
+ {k:69,n:'Ravito 4 · Saint-Mars-la-Réorthe',q:'Rue des Jarries, 85590 Saint-Mars-la-Réorthe',img:'r4',t:'Recommandé',c:'#ffd166',d:'Salle des Jarries, route de Saint-Michel. Parking de la salle (200 places). Stationnement interdit rue des Jarries. Point chaussettes de Lilian.',w:'Lilian'},
+ {k:88,n:'Ravito 5 · Les Epesses — relais 2→3',q:'Salle polyvalente, Rue du Stade, 85590 Les Epesses',img:'r5',t:'Relais',c:'#ffd166',d:'Salle polyvalente, rue du Stade. Parkings autour du stade.',w:'Lilian → Louison'},
+ {k:108.5,n:'Ravito 6 · Golf des Alouettes',q:'Le Mont des Alouettes, 85500 Les Herbiers',img:'r6',t:'Recommandé',c:'#5ee6b0',d:'Parking voitures uniquement (50 places) avant l\'entrée, accès véhicules interdit au-delà, camping-cars interdits.',w:'Louison'},
+ {k:123.5,n:'Ravito 7 · La Samilière (La Gaubretière)',q:'La Marmite Fromagère, La Samilière, 85130 La Gaubretière',img:'r7',t:'Facultatif',c:'#5ee6b0',d:'Stationnement autorisé des 2 côtés de la route et parking de la Fromagerie (50 places). Prudence, coureurs sur la route.',w:'Louison'},
+ {k:134,n:'Arrivée · Parc Expo, Les Herbiers',q:'Parc des Expositions, Rue du 11 Novembre, 85500 Les Herbiers',t:'Arrivée',c:'#5ee6b0',d:'Arrivée dans l\'enceinte du Parc Expo. Douches, salle de repos, restauration dimanche dès 12h00.',w:'Toute l\'équipe'}];
+const U=encodeURIComponent;
+const legs=()=>{document.getElementById('legs').innerHTML=ST.map((x,i)=>{const e=at(x.k),be=x.t=='Relais'?45:x.t=='Arrivée'?20:15,pv=ST[i-1];
+ return `<li class="leg${x.img?'':' noimg'}" style="--c:${x.c}">${x.img?`<img src="maps/${x.img}.jpg" alt="Plan d'accès ${x.n}" loading="lazy">`:''}<div>
+ <span class="tag">${x.t}</span> <span class="note">${x.w}</span><h3>${i}. ${x.n}</h3>
+ <div class="eta">${hm(e)}</div><p class="note" style="margin:0">${x.k==0?'heure de départ':`passage estimé · être sur place vers ${hm(e-be)}`}</p>
+ <p style="font-size:15px">${x.d}</p>
+ <div class="acts"><a class="btn sm" href="${G}&destination=${U(x.q)}">Y aller depuis ma position</a>${pv?`<a class="btn sm ghost" href="${G}&origin=${U(pv.q)}&destination=${U(x.q)}">Depuis l'étape ${i-1}</a>`:''}</div></div></li>`}).join('');
+ document.getElementById('fullit').href=`${G}&origin=${U(ST[0].q)}&destination=${U(ST[8].q)}&waypoints=${ST.slice(1,8).map(x=>U(x.q)).join('%7C')}`};
+/* suivi live */
+const PTS=[[0,'Départ · Hôtel de ville','D','19h00'],[7.4,'Gare des Epesses','P','19h38'],[18.7,'Ravito 1 · Saint-Paul-en-Pareds','R','20h41'],[30.4,"L'Acheneau",'P','21h46'],[41.1,'Ravito 2 · La Flocellière — relais 1→2','X','22h28'],[51.8,'Ravito 3 · ATMC Les Châtelliers','R','23h31'],[61.6,'Saint-Michel-Mont-Mercure','P','00h21'],[69,'Ravito 4 · Saint-Mars-la-Réorthe','R','01h00'],[78.8,'La Côte du Fossé','P','01h51'],[88,'Ravito 5 · Les Epesses — relais 2→3','X','02h39'],[99.4,'Le Puy du Fou','P','03h38'],[108.5,'Ravito 6 · Golf des Alouettes','R','04h26'],[123.5,'Ravito 7 · La Samilière','R','05h44'],[134,'Arrivée · Parc Expo','A','06h36']];
+const pm=v=>{if(!v)return null;const [h,m]=v.replace('h',':').split(':').map(Number);if(isNaN(h))return null;let t=h*60+(m||0);if(t<12*60)t+=1440;return t};
+const hm=m=>{m=Math.round(m);const h=Math.floor(m/60)%24;return `${String(h).padStart(2,'0')}h${String(m%60).padStart(2,'0')}`};
+const dur=m=>{m=Math.round(m);return `${Math.floor(m/60)}h${String(m%60).padStart(2,'0')}`};
+const TT=PTS.map(p=>pm(p[3]));const tete=k=>TT[PTS.findIndex(p=>p[0]==k)];
+let OBJ=['5:15','6:15','6:00'],ACT={};
+try{const s=JSON.parse(localStorage.getItem('hot-live'));if(s){OBJ=s.o||OBJ;ACT=s.a||{}}}catch(e){}
+const save=()=>{try{localStorage.setItem('hot-live',JSON.stringify({o:OBJ,a:ACT}))}catch(e){}};
+const od=s=>{const [h,m]=String(s).split(/[:h]/).map(Number);return (h||0)*60+(m||0)};
+let EST={},SRC={},FAC=[];
+const compute=()=>{EST={};SRC={};let prev=19*60;EST[0]=19*60;SRC[0]='act';
+ R.forEach((r,i)=>{const t0=tete(r.a),start=EST[r.a];const pts=PTS.filter(p=>p[0]>r.a&&p[0]<=r.b);
+  const done=pts.filter(p=>ACT[p[0]]!=null);let f=od(OBJ[i])/(tete(r.b)-t0);let base=start,bk=r.a,live=false;
+  if(done.length){const l=done[done.length-1][0];f=(ACT[l]-start)/(tete(l)-t0);live=true}
+  FAC[i]={f,live};
+  pts.forEach(p=>{const k=p[0];if(ACT[k]!=null){EST[k]=ACT[k];SRC[k]='act';base=ACT[k];bk=k}else{const nx=pts.find(q=>q[0]>k&&ACT[q[0]]!=null);EST[k]=nx?base+(ACT[nx[0]]-base)*(tete(k)-tete(bk))/(tete(nx[0])-tete(bk)):base+(tete(k)-tete(bk))*f;SRC[k]='est'}})})};
+const at=k=>EST[k];
+const BMAP=Object.fromEntries(BAR);
+const sim=()=>{compute();save();
+ const last=[...PTS].reverse().find(p=>ACT[p[0]]!=null&&p[0]>0),nxt=PTS.find(p=>p[0]>(last?last[0]:0)&&ACT[p[0]]==null);
+ const ri=nxt?Math.max(0,R.findIndex(r=>nxt[0]>r.a&&nxt[0]<=r.b)):2,r=R[ri];
+ const nrel=PTS.find(p=>(p[2]=='X'||p[2]=='A')&&ACT[p[0]]==null);
+ document.getElementById('live').innerHTML=`
+  <div class="lc" style="--c:${r.c}"><span>En course</span><b>${nxt?r.n:'Terminé'}</b><em>${last?`dernier pointage : ${last[1].split(' — ')[0]} à ${hm(ACT[last[0]])}`:'aucun pointage encore'}</em></div>
+  <div class="lc" style="--c:${r.c}"><span>Prochain point</span><b>${nxt?hm(EST[nxt[0]]):'—'}</b><em>${nxt?`${nxt[1].split(' — ')[0]} · km ${String(nxt[0]).replace('.',',')}`:''}</em></div>
+  <div class="lc" style="--c:${nrel?R[Math.max(0,R.findIndex(x=>x.b==nrel[0]))].c:r.c}"><span>${nrel&&nrel[2]=='X'?'Prochain relais':'Arrivée'}</span><b>${nrel?hm(EST[nrel[0]]):'✓'}</b><em>${nrel?nrel[1].split(' · ')[1].split(' — ')[0]+' · être sur place 30–45 min avant':''}</em></div>
+  <div class="lc" style="--c:#5ee6b0"><span>Arrivée estimée</span><b>${hm(EST[134])}</b><em>temps total ${dur(EST[134]-19*60)}</em></div>`;
+ document.getElementById('objs').innerHTML=R.map((r,i)=>{const F=FAC[i];return `<div class="sl" style="--c:${r.c}"><label for="o${i}"><span>${r.n}</span><span class="note">${(r.b-r.a).toFixed(1).replace('.',',')} km</span></label>
+  <div class="cal"><input id="o${i}" value="${OBJ[i]}" inputmode="numeric" aria-label="Temps prévu du relais"><span class="note" style="align-self:center">temps prévu (h:mm)</span></div>
+  <p class="note">${F.live?`<b style="color:${r.c}">Rythme réel</b> : ${F.f.toFixed(2).replace('.',',')} × tête de course → relais estimé en ${dur(EST[r.b]-EST[r.a])}`:`Pas encore de pointage : projection sur le temps prévu (${F.f.toFixed(2).replace('.',',')} × tête de course)`}</p></div>`}).join('');
+ R.forEach((r,i)=>document.getElementById('o'+i).addEventListener('change',e=>{if(/^\d{1,2}[:h]\d{2}$/.test(e.target.value)){OBJ[i]=e.target.value.replace('h',':');sim()}}));
+ document.querySelector('#pt tbody').innerHTML=PTS.map(([k,n,t,h],j)=>{if(k==0)return `<tr><td class="r">0</td><td><b>${n}</b></td><td class="r"><b>19h00</b></td><td></td><td></td><td></td></tr>`;
+  const ri=Math.max(0,R.findIndex(r=>k>r.a&&k<=r.b)),c=R[ri].c,m=EST[k],b=BMAP[k],mg=b?b-m:null,a=ACT[k]!=null;
+  const pk=PTS[j-1][0],sp=a&&SRC[pk]=='act'?((k-pk)/((ACT[k]-EST[pk])/60)):null;
+  return `<tr class="${a?'done':''}" style="${t=='X'?`background:${c}22`:''}"><td class="r">${String(k).replace('.',',')}</td><td>${t=='P'?`<span class="note">${n}</span>`:`<b>${n}</b>`}<br><span class="note">tête ${h}${b?` · barrière ${hm(b)}`:''}${sp?` · tronçon à ${sp.toFixed(1).replace('.',',')} km/h`:''}</span></td>
+  <td class="r"><b style="color:${a?'var(--ink)':c}">${hm(m)}</b><br><span class="note">${a?'réel':'estimé'}</span></td>
+  <td>${mg==null?'':mg>=0?`<span class="ok">+${dur(mg)}</span>`:'<span class="ko">hors délai</span>'}</td>
+  <td><input class="tin" data-k="${k}" value="${a?hm(ACT[k]).replace('h',':'):''}" placeholder="hh:mm" inputmode="numeric" aria-label="Heure de passage réelle"></td>
+  <td><button class="btn sm now" data-k="${k}" title="Pointer maintenant">${a?'✕':'Maintenant'}</button></td></tr>`}).join('');
+ rv();legs()};
+document.getElementById('pt').addEventListener('change',e=>{const k=e.target.dataset.k;if(k==null)return;const v=pm(e.target.value);if(v==null)delete ACT[k];else ACT[k]=v;sim()});
+document.getElementById('pt').addEventListener('click',e=>{const b=e.target.closest('.now');if(!b)return;const k=b.dataset.k;if(ACT[k]!=null)delete ACT[k];else{const d=new Date();let t=d.getHours()*60+d.getMinutes();if(t<12*60)t+=1440;ACT[k]=t}sim()});
+document.getElementById('reset').addEventListener('click',()=>{const b=document.getElementById('reset');if(b.dataset.c){ACT={};delete b.dataset.c;b.textContent='Effacer les pointages';sim()}else{b.dataset.c=1;b.textContent='Confirmer l\'effacement ?'}});
+
+/* plan ravito */
+const RV=[
+ {k:18.7,r:0,s:'Soupe volaille',t:'Premier ravito, ~1h40 de course. Boire 300–500 ml, une pâte de fruits ou un bout de pain d\'épices, quelques TUC. Arrêt express.',c:'Non.',y:'Facultatif. Si tu y vas : vérifier frontale et moral, puis filer direct à La Flocellière pour être en place.'},
+ {k:41.1,r:0,x:1,s:'Soupe pot-au-feu',t:'Nicolas termine : se changer entièrement au sec tout de suite, soupe chaude, puis vrai repas salé dans l\'heure (purée, jambon, pain). Lilian : petit encas 30–45 min avant (banane, pain d\'épices), échauffement, frontale allumée, gobelet.',c:'Nicolas : tenue sèche complète. Lilian part avec des chaussettes neuves.',y:'Arriver 45 min avant. Complexe sportif, route du Puy Lambert fermée après le parking, pas de stationnement en bord de route.'},
+ {k:51.8,r:1,s:'Bouillon de légumes',t:'Lilian, ~1h20 de course. Remplir les flasques, sucré + un peu de salé (TUC, emmental).',c:'Non.',y:'Facultatif. Parking nombreux, attention au passage des coureurs.'},
+ {k:69,r:1,s:'Soupe tomate',t:'Milieu du relais de Lilian (km 28 sur 47), cœur de la nuit : vraie pause salée (purée Mousseline, jambon, soupe), un café si coup de barre. 10 min maxi.',c:'Oui, point chaussettes de Lilian : pieds séchés, crème anti-frottement, chaussettes sèches.',y:'Présence recommandée, avec le sac de Lilian. Douches sur place. Route étroite, stationnement interdit rue des Jarries.'},
+ {k:88,r:1,x:1,s:'Soupe tomate',t:'Lilian termine : sec, chaud, salé, repos (salle de repos chauffée au Parc Expo). Louison : petit-déj léger 1 h avant, échauffée, frontale chargée.',c:'Lilian : tenue sèche complète. Louison part avec des chaussettes neuves.',y:'Arriver 45 min avant. Salle polyvalente, rue du Stade, Les Epesses.'},
+ {k:108.5,r:2,s:'Soupe tomate',t:'Milieu du relais de Louison (km 20 sur 46). Salé + café si le jour tarde, recharger l\'eau. Barrière à 15h05, mais départ avant 14h00 pour rester sur le circuit complet.',c:'Oui si pieds mouillés ou boue : point chaussettes de Louison.',y:'Présence recommandée. Stationnement très réduit, route étroite.'},
+ {k:123.5,r:2,s:'Soupe tomate',t:'Dernier ravito, 10,5 km restants : Coca, sucre, pâte de fruits. On ne s\'installe pas.',c:'Non.',y:'Facultatif. Sinon direction le Parc Expo pour récupérer Nicolas et Lilian.'},
+ {k:134,r:2,x:2,s:'Repas d\'arrivée',t:'Arrivée à quatre : Nicolas et Lilian peuvent franchir la ligne avec Louison. Boire, manger chaud, douches (4 au Parc Expo, 24h/24).',c:'Tout le monde au sec.',y:'Restauration dimanche dès 12h00, grillades l\'après-midi. Nettoyage des chaussures interdit dans les douches.'}];
+const rv=()=>{const D=R.map(r=>(EST[r.b]-EST[r.a])/60);document.getElementById('nutp').innerHTML=R.map((r,i)=>{const h=D[i],st=at(r.a),n=Math.ceil(h*60/25);
+ return `<article class="rvc" style="--c:${r.c}"><header><time>${dur(h*60)}</time><b>${r.n}</b><span class="note">${hm(st)} → ${hm(st+h*60)} · ${(r.b-r.a).toFixed(1).replace('.',',')} km</span></header>
+ <div class="nk"><div><b>${Math.round(h*40)}–${Math.round(h*60)} g</b><span>glucides</span></div><div><b>${(h*0.45).toFixed(1).replace('.',',')}–${(h*0.75).toFixed(1).replace('.',',')} L</b><span>eau</span></div><div><b>${(h*0.3).toFixed(1).replace('.',',')}–${(h*0.5).toFixed(1).replace('.',',')} g</b><span>sodium</span></div></div>
+ <p style="margin:6px 0 0;font-size:15px">≈ ${n} prises de 15–25 g, une toutes les 25 min, en commençant après 30–45 min. Prévoir dans le sac de départ de quoi couvrir au moins la moitié (gels, pâtes de fruits, flasques remplies), le reste aux ravitos.</p></article>`}).join('');
+ document.getElementById('rv').innerHTML=RV.map((v,j)=>{const r=R[v.r],m=at(v.k),p=PTS.find(p=>p[0]==v.k);return `<article class="rvc" style="--c:${r.c}"><header><time>${hm(m)}</time><div><b>${p[1]}</b><span class="note">km ${String(v.k).replace('.',',')} · ${v.x==1?'relais':v.x==2?'arrivée':r.n}</span></div></header>
+<dl><dt>Soupe</dt><dd>${v.s}</dd><dt>Manger / boire</dt><dd>${v.t}</dd><dt>Chaussettes</dt><dd>${v.c}</dd><dt>Guillaume</dt><dd>${v.y}</dd></dl></article>`}).join('')};
+sim();
+
+
+/* checklists */
+const L1=['Gobelet personnel','Réserve d\'eau ≥ 1,5 L','Téléphone chargé','Frontale et/ou ventrale en bon état (+ piles/batterie)','Sifflet','Bande élastique adhésive','Veste imperméable (ni K-way ni poncho)','Casquette, bonnet ou buff','Gants','Dossard violet visible devant','Conseillé : vêtements chauds, bâtons, rechange, 2e paire de gants'];
+const L2=['Pièces d\'identité des 3 (retrait dossards)','Voiture au plein + GPS des points de relais','Batteries externes + câbles','Frontales et piles de rechange','Thermos de boisson chaude / soupe','Bouffe salée et sucrée, gels, eau','Couvertures, plaids, doudounes pour l\'attente','Tenues sèches complètes pour chaque relayeur','Serviettes, lingettes, sacs plastique pour le linge mouillé','Trousse : pansements, crème anti-frottement, Strap','Chaussures de rechange','Sièges pliants, lampe de camping','Numéro secours du dossard noté dans le téléphone'];
+const ck=(id,L)=>{const el=document.getElementById(id);let S={};try{S=JSON.parse(localStorage.getItem('hot-'+id))||{}}catch(e){}
+ el.insertAdjacentHTML('beforeend',L.map((t,i)=>`<label><input type="checkbox" data-i="${i}" ${S[i]?'checked':''}><span>${t}</span></label>`).join(''));
+ const up=()=>{const c=el.querySelectorAll('input:checked').length;el.querySelector('.prog div').style.width=c/L.length*100+'%'};
+ el.addEventListener('change',e=>{S[e.target.dataset.i]=e.target.checked;try{localStorage.setItem('hot-'+id,JSON.stringify(S))}catch(x){}up()});up()};
+const LP=['Chaussettes de rechange : 2 paires','Maillots techniques de rechange : 2','Couche chaude manches longues de rechange : 1','Collant ou short de rechange : 1','Bonnet ou casquette de rechange : 1','Gants de rechange : 1 paire','Chaussures de trail de rechange : 1 paire','Tenue d\'après : jogging, sweat, doudoune, chaussettes chaudes, chaussures sèches','Batterie ou piles de frontale de rechange','Recharge nutrition du relais (gels, pâtes de fruits, boisson)'];
+ck('ck-nicolas',LP);ck('ck-lilian',LP);ck('ck-louison',LP);
+ck('ck1',L1);ck('ck2',L2);
+
+/* pages */
+const V=['accueil','profil','plan','ravitos','trajets','materiel','meteo','infos'],LB=['La course','Profil','Plan de nuit','Ravitos','Trajets','Matériel','Météo','À savoir'];
+const go=()=>{let h=location.hash.slice(1);if(!V.includes(h))h='accueil';V.forEach(v=>document.getElementById('v-'+v).hidden=v!==h);
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+h));
+ const i=V.indexOf(h);document.getElementById('pager').innerHTML=(i>0?`<a class="btn ghost" href="#${V[i-1]}">← ${LB[i-1]}</a>`:'<span></span>')+(i<V.length-1?`<a class="btn" href="#${V[i+1]}">${LB[i+1]} →</a>`:'');
+ window.scrollTo(0,0);document.querySelector('nav a.on')?.scrollIntoView({inline:'center',block:'nearest'});if(h=='profil')draw()};
+addEventListener('hashchange',go);go();
+}
+</script>
+</body>
+</html>
